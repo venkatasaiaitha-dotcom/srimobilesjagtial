@@ -194,8 +194,9 @@ export async function POST(request: Request) {
       storage: result.storage,
     });
   } catch (err) {
+    console.error("Admin product save error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to save product." },
+      { error: "Failed to save product." },
       { status: 500 }
     );
   }
@@ -233,8 +234,9 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true, storage: result.storage });
   } catch (err) {
+    console.error("Admin product delete error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to delete product." },
+      { error: "Failed to delete product." },
       { status: 500 }
     );
   }

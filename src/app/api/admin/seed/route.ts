@@ -32,8 +32,9 @@ export async function POST(request: Request) {
     revalidatePath("/shop");
     return NextResponse.json({ success: true, ...result });
   } catch (err) {
+    console.error("Admin catalog seed error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to seed catalog." },
+      { error: "Failed to seed catalog." },
       { status: 500 }
     );
   }

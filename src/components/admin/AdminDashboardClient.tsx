@@ -449,7 +449,7 @@ export function AdminDashboardClient({
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="owner@srimobilesjagtial.in"
+                placeholder="admin@yourstore.example"
                 className="w-full rounded-xl border border-slate-200 bg-[#F9FAFB] px-3.5 py-2.5 text-sm focus:border-blue-600 focus:bg-white focus:outline-none"
               />
             </div>

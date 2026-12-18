@@ -26,6 +26,7 @@ const SECURITY_HEADERS = [
     value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   {
     key: "Strict-Transport-Security",
@@ -34,6 +35,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   images: {
@@ -50,6 +52,37 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: SECURITY_HEADERS,
+      },
+      {
+        source: "/api/admin/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, private, max-age=0",
+          },
+          {
+            key: "Pragma",
+            value: "no-cache",
+          },
+        ],
+      },
+      {
+        source: "/api/inquiries",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, private, max-age=0",
+          },
+        ],
+      },
+      {
+        source: "/api/reservations",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, private, max-age=0",
+          },
+        ],
       },
       {
         source: "/images/:path*",

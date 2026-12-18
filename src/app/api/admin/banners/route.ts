@@ -110,8 +110,9 @@ export async function POST(request: Request) {
       storage: result.storage,
     });
   } catch (err) {
+    console.error("Admin banner save error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to save banner." },
+      { error: "Failed to save banner." },
       { status: 500 }
     );
   }
@@ -149,8 +150,9 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true, storage: result.storage });
   } catch (err) {
+    console.error("Admin banner delete error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to delete banner." },
+      { error: "Failed to delete banner." },
       { status: 500 }
     );
   }

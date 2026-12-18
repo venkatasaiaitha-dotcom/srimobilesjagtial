@@ -1,3 +1,4 @@
+import { STORE_CONFIG, buildWhatsAppUrl } from "@/config/store";
 import type { OfferBanner, Product, ProductReview } from "@/types/store";
 
 export const STORE_REVIEWS: ProductReview[] = [
@@ -1105,7 +1106,9 @@ export const INITIAL_OFFER_BANNERS: OfferBanner[] = [
     subtitle:
       "Instant paperless finance via Bajaj Finserv, IDFC FIRST, TVS Credit & HDB on new & certified used phones at Yawar Road, Jagtial.",
     ctaLabel: "Enquire EMI on WhatsApp",
-    ctaHref: "https://wa.me/918340008000?text=Hello%20Sri%20Mobiles%20Jagtial!%20I%20want%20to%20check%20Zero%20Down%20Payment%20EMI%20eligibility.",
+    ctaHref: buildWhatsAppUrl(
+      "Hello Sri Mobiles Jagtial! I want to check Zero Down Payment EMI eligibility."
+    ),
     theme: "cobalt",
     isActive: true,
     displayOrder: 1,
@@ -1117,7 +1120,9 @@ export const INITIAL_OFFER_BANNERS: OfferBanner[] = [
     subtitle:
       "Indian Seal Pack iPhones, MacBooks, iPads & converter cases ready in stock. Exchange your old phone or message us on WhatsApp for today's store price.",
     ctaLabel: "Enquire Apple Price",
-    ctaHref: "https://wa.me/918340008000?text=Hello%20Sri%20Mobiles%20Jagtial!%20Please%20share%20today's%20best%20price%20for%20Apple%20iPhone%20models.",
+    ctaHref: buildWhatsAppUrl(
+      "Hello Sri Mobiles Jagtial! Please share today's best price for Apple iPhone models."
+    ),
     theme: "amber",
     isActive: true,
     displayOrder: 2,
@@ -1129,7 +1134,7 @@ export const INITIAL_OFFER_BANNERS: OfferBanner[] = [
     subtitle:
       "Get instant alerts on fresh arrivals, certified used iPhones on EMI, Laptops, Smart TVs & Lucky Draw giveaways.",
     ctaLabel: "Join WhatsApp Channel",
-    ctaHref: "https://whatsapp.com/channel/0029VbDcqG5HVvTgYoDqJ81q",
+    ctaHref: STORE_CONFIG.contact.whatsappChannelUrl,
     theme: "emerald",
     isActive: true,
     displayOrder: 3,

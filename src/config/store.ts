@@ -1,33 +1,58 @@
+const storePhoneDisplay =
+  process.env.NEXT_PUBLIC_STORE_PHONE_DISPLAY?.trim() || "+91 00000 00000";
+const storeWhatsappDigits = (
+  process.env.NEXT_PUBLIC_STORE_WHATSAPP?.trim() || "910000000000"
+).replace(/\D/g, "");
+const storeWhatsappChannel =
+  process.env.NEXT_PUBLIC_STORE_WHATSAPP_CHANNEL?.trim() ||
+  "https://whatsapp.com";
+const storeEmail =
+  process.env.NEXT_PUBLIC_STORE_EMAIL?.trim() || "contact@yourstore.example";
+const storeAddress1 =
+  process.env.NEXT_PUBLIC_STORE_ADDRESS_1?.trim() || "Main Road Showroom";
+const storeAddress2 =
+  process.env.NEXT_PUBLIC_STORE_ADDRESS_2?.trim() || "Jagtial, Telangana 505327";
+const storeLandmark =
+  process.env.NEXT_PUBLIC_STORE_LANDMARK?.trim() || "Main Road, Jagtial";
+const storeMapsUrl =
+  process.env.NEXT_PUBLIC_STORE_MAPS_URL?.trim() ||
+  "https://maps.google.com/?q=Jagtial+Telangana";
+const storeInstagram =
+  process.env.NEXT_PUBLIC_STORE_INSTAGRAM_URL?.trim() ||
+  "https://www.instagram.com/";
+const storeInstagramHandle =
+  process.env.NEXT_PUBLIC_STORE_INSTAGRAM_HANDLE?.trim() || "@srimobilesjgl";
+
 export const STORE_CONFIG = {
   name: "Sri Mobiles",
   fullName: "Sri Mobiles Jagtial",
   tagline: "Jagtial's Trusted Multi-Brand Mobiles, Laptops, TVs & Accessories Showroom",
   shortDescription:
-    "All brand new Indian Seal Pack smartphones, certified used phones (EMI available), MacBooks, laptops, Android Smart TVs, and genuine accessories at Yawar Road, Jagtial.",
+    "All brand new Indian Seal Pack smartphones, certified used phones (EMI available), MacBooks, laptops, Android Smart TVs, and genuine accessories in Jagtial.",
   establishedYear: 2016,
   location: {
     city: "Jagtial",
     state: "Telangana",
     pinCode: "505327",
-    addressLine1: "Yawar Road, Near Noor Masjid, Beside Balaji Medical",
-    addressLine2: "Jagtial, Telangana 505327",
-    landmark: "Opposite Durga Theatre Galli, Main Road, Jagtial",
-    mapsUrl: "https://maps.app.goo.gl/Ho5QcujCvsU65QWw5?g_st=ac",
+    addressLine1: storeAddress1,
+    addressLine2: storeAddress2,
+    landmark: storeLandmark,
+    mapsUrl: storeMapsUrl,
     hours: "Mon – Sun: 10:00 AM – 9:30 PM",
   },
   contact: {
-    phoneDisplay: "+91 83400 08000",
-    phoneHref: "tel:+918340008000",
-    whatsappNumber: "918340008000",
-    whatsappChannelUrl: "https://whatsapp.com/channel/0029VbDcqG5HVvTgYoDqJ81q",
-    email: "contact@srimobilesjagtial.in",
+    phoneDisplay: storePhoneDisplay,
+    phoneHref: `tel:+${storeWhatsappDigits}`,
+    whatsappNumber: storeWhatsappDigits,
+    whatsappChannelUrl: storeWhatsappChannel,
+    email: storeEmail,
     ownerName: "Sri Mobiles Jagtial",
   },
   social: {
-    instagram: "https://www.instagram.com/srimobilesjgl/",
-    instagramHandle: "@srimobilesjgl",
-    facebook: "https://www.instagram.com/srimobilesjgl/",
-    youtube: "https://whatsapp.com/channel/0029VbDcqG5HVvTgYoDqJ81q",
+    instagram: storeInstagram,
+    instagramHandle: storeInstagramHandle,
+    facebook: storeInstagram,
+    youtube: storeWhatsappChannel,
   },
   emiPartners: [
     "Bajaj Finserv",
@@ -51,7 +76,7 @@ export const STORE_CONFIG = {
     },
   ],
   sampleOffersNotice:
-    "Finance/EMI (₹0 Down Payment), exchange values, and special offers are subject to in-store eligibility & verification at Sri Mobiles, Yawar Road, Jagtial.",
+    "Finance/EMI (₹0 Down Payment), exchange values, and special offers are subject to in-store eligibility & verification at Sri Mobiles Jagtial.",
 } as const;
 
 export function buildWhatsAppUrl(message: string): string {

@@ -109,7 +109,11 @@ export async function PATCH(request: Request) {
     .eq("id", id);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Admin reservation update error:", error.message);
+    return NextResponse.json(
+      { error: "Unable to update reservation status." },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ success: true, id, status });
