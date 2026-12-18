@@ -1,3 +1,4 @@
+import { GoogleGenAI } from "@google/genai";
 import { STORE_CONFIG } from "@/config/store";
 import type { OfferBanner, Product } from "@/types/store";
 
@@ -523,38 +524,44 @@ export async function generateHybridAdvisorReply(
         rawJsonText = data.choices?.[0]?.message?.content ?? "";
       }
     } else if (geminiKey) {
-      const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-          geminiKey
-        )}`,
+      const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite") as
+        | "gemini-3.5-flash-lite"
+        | "gemini-3.8-flash";
+      const ai = new GoogleGenAI({ apiKey: geminiKey, apiVersion: "v1beta" });
+
+      const historyBlock = history
+        .slice(-6)
+        .map((t) => `${t.role === "assistant" ? "Assistant" : "User"}: ${t.content}`)
+        .join("\n");
+      const promptInput = historyBlock
+        ? `${historyBlock}\nUser: ${message}`
+        : `User: ${message}`;
+
+      const interaction = await ai.interactions.create(
         {
-          method: "POST",
-          signal: controller.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [
-              ...history.slice(-6).map((t) => ({
-                role: t.role === "assistant" ? "model" : "user",
-                parts: [{ text: t.content }],
-              })),
-              { role: "user", parts: [{ text: message }] },
-            ],
-            generationConfig: {
-              temperature: 0.3,
-              responseMimeType: "application/json",
+          model,
+          system_instruction: systemPrompt,
+          input: promptInput,
+          generation_config: { thinking_level: "minimal" },
+          response_format: {
+            type: "object",
+            properties: {
+              reply: { type: "string" },
+              recommendedSlugs: {
+                type: "array",
+                items: { type: "string" },
+              },
+              includeEmiGuide: { type: "boolean" },
             },
-          }),
-        }
+            required: ["reply", "recommendedSlugs", "includeEmiGuide"],
+          },
+          response_mime_type: "application/json",
+          store: false,
+        },
+        { signal: controller.signal }
       );
 
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: { content?: { parts?: { text?: string }[] } }[];
-        };
-        rawJsonText = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-      }
+      rawJsonText = interaction.output_text ?? "";
     }
 
     if (rawJsonText) {
