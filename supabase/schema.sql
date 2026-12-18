@@ -1,6 +1,5 @@
 -- ============================================================================
 -- Sri Mobiles Jagtial — Supabase PostgreSQL Schema & RLS Policies
--- Run this in your Supabase SQL Editor to initialize tables & storage.
 -- ============================================================================
 
 create extension if not exists "pgcrypto";
@@ -100,7 +99,7 @@ create table if not exists public.contact_inquiries (
   created_at timestamptz not null default now()
 );
 
--- 5. Admin Profiles (Optional Supabase Auth RBAC role check)
+-- 5. Admin Profiles (Supabase Auth RBAC role check)
 create table if not exists public.admin_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text unique not null,
@@ -121,23 +120,42 @@ alter table public.admin_profiles enable row level security;
 drop policy if exists "Public can read products" on public.products;
 create policy "Public can read products"
   on public.products for select
+  to anon, authenticated
   using (true);
 
 drop policy if exists "Public can read active offer banners" on public.offer_banners;
 create policy "Public can read active offer banners"
   on public.offer_banners for select
-  using (true);
+  to anon, authenticated
+  using (is_active = true);
 
--- Public can submit store reservations & owner contact inquiries
+-- Validated public insert for store reservations & owner contact inquiries
 drop policy if exists "Public can insert reservations" on public.store_reservations;
 create policy "Public can insert reservations"
   on public.store_reservations for insert
-  with check (true);
+  to anon, authenticated
+  with check (
+    char_length(trim(customer_name)) >= 2
+    and char_length(trim(mobile_number)) >= 10
+    and char_length(trim(reference_code)) >= 4
+  );
 
 drop policy if exists "Public can insert contact inquiries" on public.contact_inquiries;
 create policy "Public can insert contact inquiries"
   on public.contact_inquiries for insert
-  with check (true);
+  to anon, authenticated
+  with check (
+    char_length(trim(name)) >= 2
+    and char_length(trim(phone)) >= 10
+    and char_length(trim(message)) >= 6
+  );
+
+-- Users can read only their own admin profile
+drop policy if exists "Users can read own admin profile" on public.admin_profiles;
+create policy "Users can read own admin profile"
+  on public.admin_profiles for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
 
 -- ============================================================================
 -- Storage Bucket for Product Photography
@@ -149,4 +167,5 @@ on conflict (id) do nothing;
 drop policy if exists "Public read product images" on storage.objects;
 create policy "Public read product images"
   on storage.objects for select
+  to anon, authenticated
   using (bucket_id = 'product-images');
