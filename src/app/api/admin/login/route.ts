@@ -6,8 +6,22 @@ import {
   isAdminAuthConfigured,
   verifyAdminCredentials,
 } from "@/lib/admin-auth";
+import {
+  assertSameOrigin,
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  readJsonWithLimit,
+  sanitizePlainText,
+} from "@/lib/security";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit("admin-session-check", ip, 60, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const session = await getAdminSession();
   return NextResponse.json({
     authenticated: Boolean(session),
@@ -17,24 +31,42 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as {
-      email?: string;
-      password?: string;
-    };
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
 
-    const result = await verifyAdminCredentials(
-      body.email ?? "",
-      body.password ?? ""
+  const ip = getClientIp(request);
+  const limit = checkRateLimit("admin-login", ip, 5, 15 * 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(
+      limit.retryAfterSeconds,
+      "Too many login attempts. Please wait 15 minutes before trying again."
     );
+  }
 
-    if (!result.ok || !result.email) {
-      return NextResponse.json(
-        { error: result.error ?? "Invalid credentials." },
-        { status: 401 }
-      );
-    }
+  const parsed = await readJsonWithLimit<{ email?: unknown; password?: unknown }>(
+    request,
+    4096
+  );
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  }
 
+  const email = sanitizePlainText(parsed.data.email, 160);
+  const password =
+    typeof parsed.data.password === "string"
+      ? parsed.data.password.slice(0, 200)
+      : "";
+
+  const result = await verifyAdminCredentials(email, password);
+  if (!result.ok || !result.email) {
+    return NextResponse.json(
+      { error: result.error ?? "Invalid credentials." },
+      { status: 401 }
+    );
+  }
+
+  try {
     const token = createAdminSessionToken(result.email);
     const response = NextResponse.json({
       success: true,
@@ -50,12 +82,24 @@ export async function POST(request: Request) {
     });
 
     return response;
-  } catch {
-    return NextResponse.json({ error: "Invalid login payload." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Admin session configuration incomplete.",
+      },
+      { status: 500 }
+    );
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const response = NextResponse.json({ success: true });
   response.cookies.delete(ADMIN_COOKIE_NAME);
   return response;

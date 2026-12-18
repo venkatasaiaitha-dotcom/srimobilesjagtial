@@ -5,6 +5,13 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/admin-auth";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  assertSameOrigin,
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+  verifyImageMagicBytes,
+} from "@/lib/security";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
@@ -14,9 +21,19 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 export async function POST(request: Request) {
+  if (!assertSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = getClientIp(request);
+  const limit = checkRateLimit("admin-upload", `${ip}:${session.email}`, 30, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
   }
 
   try {
@@ -41,16 +58,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const filename = `product-${Date.now()}-${crypto.randomUUID().slice(0, 6)}.${ext}`;
     const bytes = new Uint8Array(await file.arrayBuffer());
+    const signature = verifyImageMagicBytes(bytes);
+    if (!signature.valid) {
+      return NextResponse.json(
+        { error: "File content does not match a valid JPG, PNG, or WEBP image." },
+        { status: 400 }
+      );
+    }
+
+    const filename = `product-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${signature.ext}`;
 
     const supabase = getSupabaseServerClient();
     if (supabase && isSupabaseConfigured()) {
       const { error } = await supabase.storage
         .from("product-images")
         .upload(filename, bytes, {
-          contentType: file.type,
+          contentType: signature.mime,
           upsert: false,
         });
 

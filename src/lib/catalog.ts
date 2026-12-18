@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { INITIAL_OFFER_BANNERS, INITIAL_PRODUCTS } from "@/data/products";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -153,11 +154,7 @@ async function writeLocalDb(db: LocalStoreDb): Promise<void> {
   await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(db, null, 2), "utf8");
 }
 
-export async function getAllProducts(dynamic = false): Promise<Product[]> {
-  if (dynamic) {
-    await connection();
-  }
-
+async function fetchProductsFromSource(): Promise<Product[]> {
   const supabase = getSupabaseServerClient();
   if (supabase && isSupabaseConfigured()) {
     try {
@@ -178,6 +175,21 @@ export async function getAllProducts(dynamic = false): Promise<Product[]> {
   return local.products;
 }
 
+async function getCachedProducts(): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+  return fetchProductsFromSource();
+}
+
+export async function getAllProducts(dynamic = false): Promise<Product[]> {
+  if (dynamic) {
+    await connection();
+    return fetchProductsFromSource();
+  }
+  return getCachedProducts();
+}
+
 export async function getProductBySlug(
   slug: string,
   dynamic = false
@@ -186,13 +198,7 @@ export async function getProductBySlug(
   return products.find((p) => p.slug === slug);
 }
 
-export async function getAllOfferBanners(
-  dynamic = false
-): Promise<OfferBanner[]> {
-  if (dynamic) {
-    await connection();
-  }
-
+async function fetchOfferBannersFromSource(): Promise<OfferBanner[]> {
   const supabase = getSupabaseServerClient();
   if (supabase && isSupabaseConfigured()) {
     try {
@@ -211,6 +217,23 @@ export async function getAllOfferBanners(
 
   const local = await readLocalDb();
   return [...local.offerBanners].sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
+async function getCachedOfferBanners(): Promise<OfferBanner[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalog");
+  return fetchOfferBannersFromSource();
+}
+
+export async function getAllOfferBanners(
+  dynamic = false
+): Promise<OfferBanner[]> {
+  if (dynamic) {
+    await connection();
+    return fetchOfferBannersFromSource();
+  }
+  return getCachedOfferBanners();
 }
 
 export async function getActiveOfferBanners(

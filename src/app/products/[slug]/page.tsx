@@ -10,8 +10,8 @@ export async function generateStaticParams() {
 
 async function ProductContent({ slug }: { slug: string }) {
   const [products, product] = await Promise.all([
-    getAllProducts(true),
-    getProductBySlug(slug, true),
+    getAllProducts(false),
+    getProductBySlug(slug, false),
   ]);
 
   if (!product) {

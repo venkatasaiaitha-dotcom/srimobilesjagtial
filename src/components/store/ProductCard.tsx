@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { Heart, MessageCircle, ShoppingBag, Star, Sparkles } from "lucide-react";
+import { GitCompareArrows, Heart, MessageCircle, ShoppingBag, Star, Sparkles } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { buildWhatsAppUrl } from "@/config/store";
 import type { Product } from "@/types/store";
@@ -17,8 +17,9 @@ export function ProductCard({
   product: Product;
   index?: number;
 }) {
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useStore();
   const wishlisted = isWishlisted(product.id);
+  const compared = isCompared(product.id);
   const defaultVariant = product.variants[0];
   const defaultColor = product.colors[0];
 
@@ -51,6 +52,12 @@ export function ProductCard({
     toggleWishlist(product.id, `${product.brand} ${product.model}`);
   }
 
+  function handleToggleCompare(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCompare(product.id, `${product.brand} ${product.model}`);
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -78,19 +85,35 @@ export function ProductCard({
             </span>
           </div>
 
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.85 }}
-            onClick={handleToggleWishlist}
-            aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors ${
-              wishlisted
-                ? "bg-rose-50 border-rose-200 text-rose-600"
-                : "bg-white/90 border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200"
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${wishlisted ? "fill-rose-500" : ""}`} />
-          </motion.button>
+          <div className="flex items-center gap-1.5">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.85 }}
+              onClick={handleToggleCompare}
+              aria-label={compared ? "Remove from compare" : "Add to compare"}
+              title={compared ? "Selected for comparison" : "Compare specifications"}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                compared
+                  ? "bg-blue-50 border-blue-300 text-blue-700"
+                  : "bg-white/90 border-slate-200 text-slate-400 hover:text-blue-700 hover:border-blue-200"
+              }`}
+            >
+              <GitCompareArrows className="w-4 h-4" />
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.85 }}
+              onClick={handleToggleWishlist}
+              aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                wishlisted
+                  ? "bg-rose-50 border-rose-200 text-rose-600"
+                  : "bg-white/90 border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200"
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${wishlisted ? "fill-rose-500" : ""}`} />
+            </motion.button>
+          </div>
         </div>
 
         {/* Product Image */}

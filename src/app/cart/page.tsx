@@ -3,7 +3,7 @@ import { getAllProducts } from "@/lib/catalog";
 import { CartPageClient } from "@/components/store/CartPageClient";
 
 async function CartContent() {
-  const products = await getAllProducts(true);
+  const products = await getAllProducts(false);
   return <CartPageClient products={products} />;
 }
 

@@ -20,13 +20,16 @@ interface ToastMessage {
 interface StoreContextValue {
   cart: CartItem[];
   wishlist: string[];
+  compareIds: string[];
   promoCode: string;
   isCartOpen: boolean;
   isWishlistOpen: boolean;
   isSearchOpen: boolean;
+  isCompareOpen: boolean;
   setCartOpen: (open: boolean) => void;
   setWishlistOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
+  setCompareOpen: (open: boolean) => void;
   addToCart: (item: CartItem, openDrawer?: boolean) => void;
   removeFromCart: (variantKey: string) => void;
   updateQuantity: (variantKey: string, delta: number) => void;
@@ -39,6 +42,9 @@ interface StoreContextValue {
   clearCart: () => void;
   toggleWishlist: (productId: string, label?: string) => void;
   isWishlisted: (productId: string) => boolean;
+  toggleCompare: (productId: string, label?: string) => void;
+  isCompared: (productId: string) => boolean;
+  clearCompare: () => void;
   applyPromoCode: (code: string) => { ok: boolean; message: string };
   clearPromoCode: () => void;
   cartCount: number;
@@ -63,12 +69,14 @@ export function getCartItemKey(item: Pick<CartItem, "productId" | "variantId" | 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
   const [promoCode, setPromoCode] = useState<string>("");
   const [hydrated, setHydrated] = useState(false);
 
   const [isCartOpen, setCartOpen] = useState(false);
   const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isSearchOpen, setSearchOpen] = useState(false);
+  const [isCompareOpen, setCompareOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
@@ -237,6 +245,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [wishlist]
   );
 
+  const toggleCompare = useCallback(
+    (productId: string, label?: string) => {
+      setCompareIds((prev) => {
+        if (prev.includes(productId)) {
+          pushToast("Removed from compare", label);
+          return prev.filter((id) => id !== productId);
+        }
+        if (prev.length >= 3) {
+          pushToast("Compare limit reached", "You can compare up to 3 models at a time.");
+          return prev;
+        }
+        pushToast("Added to compare", label);
+        return [...prev, productId];
+      });
+    },
+    [pushToast]
+  );
+
+  const isCompared = useCallback(
+    (productId: string) => compareIds.includes(productId),
+    [compareIds]
+  );
+
+  const clearCompare = useCallback(() => {
+    setCompareIds([]);
+    setCompareOpen(false);
+  }, []);
+
   const subtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
     [cart]
@@ -290,13 +326,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value: StoreContextValue = {
     cart,
     wishlist,
+    compareIds,
     promoCode,
     isCartOpen,
     isWishlistOpen,
     isSearchOpen,
+    isCompareOpen,
     setCartOpen,
     setWishlistOpen,
     setSearchOpen,
+    setCompareOpen,
     addToCart,
     removeFromCart,
     updateQuantity,
@@ -304,6 +343,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     clearCart,
     toggleWishlist,
     isWishlisted,
+    toggleCompare,
+    isCompared,
+    clearCompare,
     applyPromoCode,
     clearPromoCode,
     cartCount,

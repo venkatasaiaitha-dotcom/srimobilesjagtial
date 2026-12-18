@@ -6,16 +6,27 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export const ADMIN_COOKIE_NAME = "srimobiles_admin_session";
 
-function getSessionSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.ADMIN_PASSWORD ||
-    "srimobiles-local-dev-secret-change-in-env"
-  );
+function getSessionSecret(): string | null {
+  const configured =
+    process.env.ADMIN_SESSION_SECRET?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.ADMIN_PASSWORD?.trim();
+
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+
+  return "srimobiles-local-dev-secret-change-in-env";
 }
 
 export function isAdminAuthConfigured(): boolean {
+  const hasSecret = Boolean(getSessionSecret());
+  if (!hasSecret) return false;
+
   const hasEnvAdmin = Boolean(
     process.env.ADMIN_EMAIL?.trim() && process.env.ADMIN_PASSWORD?.trim()
   );
@@ -23,6 +34,13 @@ export function isAdminAuthConfigured(): boolean {
 }
 
 export function createAdminSessionToken(email: string): string {
+  const secret = getSessionSecret();
+  if (!secret) {
+    throw new Error(
+      "ADMIN_SESSION_SECRET must be configured in production before issuing sessions."
+    );
+  }
+
   const payload = JSON.stringify({
     email: email.toLowerCase(),
     role: "admin",
@@ -30,7 +48,7 @@ export function createAdminSessionToken(email: string): string {
   });
   const encoded = Buffer.from(payload, "utf8").toString("base64url");
   const sig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
   return `${encoded}.${sig}`;
@@ -40,11 +58,14 @@ export function verifyAdminSessionToken(
   token: string | undefined
 ): { email: string; role: "admin" } | null {
   if (!token || !token.includes(".")) return null;
+  const secret = getSessionSecret();
+  if (!secret) return null;
+
   const [encoded, sig] = token.split(".");
   if (!encoded || !sig) return null;
 
   const expectedSig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
 

@@ -3,7 +3,7 @@ import { getAllProducts } from "@/lib/catalog";
 import { ShopCatalogueClient } from "@/components/shop/ShopCatalogueClient";
 
 async function ShopContent() {
-  const products = await getAllProducts(true);
+  const products = await getAllProducts(false);
   return <ShopCatalogueClient products={products} />;
 }
 

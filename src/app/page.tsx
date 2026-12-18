@@ -4,8 +4,8 @@ import { HomeClient } from "@/components/home/HomeClient";
 
 async function HomeContent() {
   const [products, offerBanners] = await Promise.all([
-    getAllProducts(true),
-    getActiveOfferBanners(true),
+    getAllProducts(false),
+    getActiveOfferBanners(false),
   ]);
   return <HomeClient products={products} offerBanners={offerBanners} />;
 }

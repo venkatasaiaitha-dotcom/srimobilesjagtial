@@ -34,6 +34,7 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [localArea, setLocalArea] = useState("");
   const [notes, setNotes] = useState("");
+  const [website, setWebsite] = useState("");
   const [paymentPreference, setPaymentPreference] = useState<
     "pay_at_store" | "cod_local_enquiry"
   >("pay_at_store");
@@ -65,6 +66,7 @@ export default function CheckoutPage() {
           notes,
           paymentPreference,
           promoCode,
+          website,
           items: cart,
         }),
       });
@@ -184,6 +186,16 @@ export default function CheckoutPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           {/* Customer Details & Payment Preference */}
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-5">

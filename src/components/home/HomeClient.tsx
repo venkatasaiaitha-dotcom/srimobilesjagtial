@@ -33,6 +33,7 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { SpecialOfferBannerStrip } from "@/components/home/SpecialOfferBannerStrip";
 import { CinematicLoader } from "@/components/home/CinematicLoader";
 import { FadeUpReveal } from "@/components/motion/MotionPrimitives";
+import { EmiEstimator } from "@/components/store/EmiEstimator";
 
 const TOP_BRANDS = [
   { name: "Apple", note: "iPhone 17, Pro, MacBook & Watch" },
@@ -717,6 +718,10 @@ export function HomeClient({
                 Ask Store Desk on WhatsApp →
               </a>
             </motion.div>
+          </div>
+
+          <div className="mt-12">
+            <EmiEstimator />
           </div>
         </div>
       </section>

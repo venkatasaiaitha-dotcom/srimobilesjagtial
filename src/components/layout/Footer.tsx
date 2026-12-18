@@ -20,6 +20,7 @@ export function Footer() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -40,6 +41,7 @@ export function Footer() {
           email,
           subject: "Footer Owner Enquiry",
           message,
+          website,
           source: "footer_form",
         }),
       });
@@ -298,6 +300,16 @@ export function Footer() {
                 </div>
               ) : (
                 <form onSubmit={handleOwnerFormSubmit} className="space-y-3">
+                  <input
+                    type="text"
+                    name="website"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"

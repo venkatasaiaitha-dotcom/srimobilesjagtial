@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import type { OfferBanner, OfferBannerTheme } from "@/types/store";
 
@@ -37,15 +37,17 @@ export function SpecialOfferBannerStrip({
 }: {
   banners: OfferBanner[];
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (banners.length <= 1) return;
+    if (banners.length <= 1 || isPaused || prefersReducedMotion) return;
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % banners.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [banners.length]);
+  }, [banners.length, isPaused, prefersReducedMotion]);
 
   if (banners.length === 0) return null;
 
@@ -60,6 +62,10 @@ export function SpecialOfferBannerStrip({
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6"
     >
       <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
         className={`relative rounded-3xl bg-gradient-to-r ${style.container} p-5 sm:px-8 sm:py-6 shadow-xl overflow-hidden`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
