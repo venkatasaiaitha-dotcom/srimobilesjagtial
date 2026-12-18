@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" fill="#F9FAFB"/>
+  <ellipse cx="400" cy="495" rx="280" ry="24" fill="#CBD5E1" opacity="0.45"/>
+  <!-- Retail Tray -->
+  <rect x="110" y="380" width="580" height="105" rx="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="4"/>
+  <!-- Phone 1 (Titanium Pro) -->
+  <g transform="translate(155 120) rotate(-6)">
+    <rect width="145" height="295" rx="24" fill="#334155" stroke="#94A3B8" stroke-width="4"/>
+    <rect x="10" y="10" width="125" height="275" rx="18" fill="url(#u1)"/>
+    <rect x="46" y="18" width="52" height="12" rx="6" fill="#0F172A"/>
+  </g>
+  <!-- Phone 2 (Midnight Flagship) -->
+  <g transform="translate(328 100)">
+    <rect width="150" height="305" rx="24" fill="#0F172A" stroke="#475569" stroke-width="4"/>
+    <rect x="10" y="10" width="130" height="285" rx="18" fill="url(#u2)"/>
+    <circle cx="75" cy="22" r="5" fill="#0F172A"/>
+    <!-- Quality Checked Badge -->
+    <circle cx="122" cy="42" r="20" fill="#10B981" stroke="#FFFFFF" stroke-width="3"/>
+    <path d="M113 42 L120 49 L132 35" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Phone 3 (Cobalt Blue) -->
+  <g transform="translate(498 115) rotate(6)">
+    <rect width="145" height="295" rx="24" fill="#1E3A8A" stroke="#60A5FA" stroke-width="4"/>
+    <rect x="10" y="10" width="125" height="275" rx="18" fill="url(#u3)"/>
+    <rect x="46" y="18" width="52" height="12" rx="6" fill="#0F172A"/>
+  </g>
+  <defs>
+    <linearGradient id="u1" x1="10" y1="10" x2="135" y2="285" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="u2" x1="10" y1="10" x2="140" y2="295" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0284C7"/>
+      <stop offset="1" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="u3" x1="10" y1="10" x2="135" y2="285" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+</svg>
