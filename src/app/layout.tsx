@@ -11,6 +11,7 @@ import { WishlistDrawer } from "@/components/store/WishlistDrawer";
 import { SearchModal } from "@/components/store/SearchModal";
 import { CompareBar } from "@/components/store/CompareBar";
 import { FloatingWhatsApp } from "@/components/store/FloatingWhatsApp";
+import { SmartAdvisorWidget } from "@/components/store/SmartAdvisorWidget";
 import { ToastContainer } from "@/components/store/ToastContainer";
 import { getAllProducts } from "@/lib/catalog";
 
@@ -103,6 +104,7 @@ async function LiveDrawers() {
       <WishlistDrawer products={products} />
       <SearchModal products={products} />
       <CompareBar products={products} />
+      <SmartAdvisorWidget products={products} />
     </>
   );
 }
