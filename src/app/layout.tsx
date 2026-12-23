@@ -6,6 +6,7 @@ import { StoreProvider } from "@/context/StoreContext";
 import { STORE_CONFIG } from "@/config/store";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { MobileBottomBar } from "@/components/layout/MobileBottomBar";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { WishlistDrawer } from "@/components/store/WishlistDrawer";
 import { SearchModal } from "@/components/store/SearchModal";
@@ -128,12 +129,13 @@ export default function RootLayout({
         />
         <StoreProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 pb-20 lg:pb-0">{children}</main>
           <Footer />
           <Suspense fallback={null}>
             <LiveDrawers />
           </Suspense>
           <FloatingWhatsApp />
+          <MobileBottomBar />
           <ToastContainer />
         </StoreProvider>
       </body>

@@ -3,15 +3,19 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BatteryCharging,
+  Box,
   Camera,
   CheckCircle2,
   ChevronRight,
   Cpu,
+  GitCompareArrows,
   Heart,
+  Image as ImageIcon,
   MapPin,
   MessageCircle,
   Monitor,
@@ -22,6 +26,14 @@ import {
   Wifi,
   Zap,
 } from "lucide-react";
+
+const Smartphone3DModel = dynamic(
+  () =>
+    import("@/components/three/Smartphone3DModel").then(
+      (m) => m.Smartphone3DModel
+    ),
+  { ssr: false }
+);
 import { useStore } from "@/context/StoreContext";
 import { STORE_CONFIG, buildWhatsAppUrl } from "@/config/store";
 import type { Product } from "@/types/store";
@@ -35,9 +47,10 @@ export function ProductDetailsClient({
   relatedProducts: Product[];
 }) {
   const router = useRouter();
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useStore();
 
   const [selectedImage, setSelectedImage] = useState(0);
+  const [viewMode, setViewMode] = useState<"photo" | "3d">("photo");
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
 
@@ -55,6 +68,8 @@ export function ProductDetailsClient({
   };
 
   const wishlisted = isWishlisted(product.id);
+  const compared = isCompared(product.id);
+  const supports3D = product.category.includes("Smartphones");
 
   const whatsappMessage = `Hello ${STORE_CONFIG.fullName}! Please share today's best store price & EMI options for:\n• Model: ${product.brand} ${product.model}\n• Variant: ${activeVariant.ram} / ${activeVariant.storage}\n• Colour: ${activeColor.name}\n\nPlease confirm availability for store pickup in Jagtial.`;
 
@@ -119,35 +134,81 @@ export function ProductDetailsClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left: Multi-Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative rounded-[32px] bg-white border border-slate-200/80 shadow-sm p-6 sm:p-10 overflow-hidden">
-            <div className="flex items-center justify-between mb-3">
+          <div className="relative rounded-[32px] bg-white border border-slate-200/80 shadow-sm p-5 sm:p-10 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700">
                 {product.brand} Official
               </span>
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-                ₹0 Down Payment EMI
-              </span>
+
+              <div className="flex items-center gap-2">
+                {supports3D && (
+                  <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("photo")}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                        viewMode === "photo"
+                          ? "bg-white text-slate-950 shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <ImageIcon className="w-3 h-3" />
+                      Photos
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode("3d")}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                        viewMode === "3d"
+                          ? "bg-slate-950 text-white shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <Box className="w-3 h-3 text-amber-400" />
+                      3D View
+                    </button>
+                  </div>
+                )}
+
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                  ₹0 Down Payment EMI
+                </span>
+              </div>
             </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={product.images[selectedImage]}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.25 }}
-                className="relative w-full h-[300px] sm:h-[400px]"
-              >
-                <Image
-                  src={product.images[selectedImage] ?? product.images[0]}
-                  alt={`${product.brand} ${product.model}`}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-contain"
+            {viewMode === "3d" && supports3D ? (
+              <div className="relative w-full h-[320px] sm:h-[400px] rounded-2xl bg-[#070B14] overflow-hidden">
+                <Smartphone3DModel
+                  brand={product.brand}
+                  model={product.model}
+                  colorHex={activeColor.hex}
+                  colorName={activeColor.name}
+                  fallbackImage={product.images[0]}
+                  anglePreset="hero"
+                  autoRotate
                 />
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            ) : (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={product.images[selectedImage]}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.25 }}
+                  className="relative w-full h-[300px] sm:h-[400px]"
+                >
+                  <Image
+                    src={product.images[selectedImage] ?? product.images[0]}
+                    alt={`${product.brand} ${product.model}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-contain"
+                  />
+                </motion.div>
+              </AnimatePresence>
+            )}
           </div>
 
           {product.images.length > 1 && (
@@ -290,14 +351,14 @@ export function ProductDetailsClient({
                 Enquire Price &amp; EMI on WhatsApp
               </a>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleAddToBag(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px]"
                 >
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
                   Add to Bag
                 </motion.button>
 
@@ -305,7 +366,7 @@ export function ProductDetailsClient({
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleAddToBag(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px]"
                 >
                   Reserve Pickup
                 </motion.button>
@@ -313,15 +374,30 @@ export function ProductDetailsClient({
                 <button
                   type="button"
                   onClick={() =>
+                    toggleCompare(product.id, `${product.brand} ${product.model}`)
+                  }
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-2xl border font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px] ${
+                    compared
+                      ? "bg-blue-50 border-blue-300 text-blue-700"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <GitCompareArrows className="w-4 h-4 shrink-0" />
+                  {compared ? "Comparing" : "Compare"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
                     toggleWishlist(product.id, `${product.brand} ${product.model}`)
                   }
-                  className={`inline-flex items-center justify-center gap-2 rounded-2xl border font-bold text-sm py-3 px-4 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 rounded-2xl border font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px] ${
                     wishlisted
                       ? "bg-rose-50 border-rose-200 text-rose-600"
                       : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${wishlisted ? "fill-rose-500" : ""}`} />
+                  <Heart className={`w-4 h-4 shrink-0 ${wishlisted ? "fill-rose-500" : ""}`} />
                   {wishlisted ? "Saved" : "Wishlist"}
                 </button>
               </div>

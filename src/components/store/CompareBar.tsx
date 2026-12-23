@@ -31,7 +31,7 @@ export function CompareBar({ products }: { products: Product[] }) {
   return (
     <>
       {/* Floating bottom comparison pill */}
-      <div className="fixed bottom-5 left-4 sm:left-6 z-40">
+      <div className="fixed bottom-20 left-3 lg:bottom-5 lg:left-6 z-40">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

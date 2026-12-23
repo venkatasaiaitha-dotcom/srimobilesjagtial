@@ -12,6 +12,7 @@ import {
 } from "framer-motion";
 import {
   ArrowRight,
+  Box,
   ChevronDown,
   Clock,
   Compass,
@@ -24,25 +25,29 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Star,
   Store,
 } from "lucide-react";
 import type { OfferBanner, Product } from "@/types/store";
-import { FEATURED_CATEGORIES } from "@/data/products";
+import { FEATURED_CATEGORIES, STORE_REVIEWS } from "@/data/products";
 import { STORE_CONFIG, buildWhatsAppUrl } from "@/config/store";
 import { ProductCard } from "@/components/store/ProductCard";
 import { SpecialOfferBannerStrip } from "@/components/home/SpecialOfferBannerStrip";
 import { CinematicLoader } from "@/components/home/CinematicLoader";
 import { FadeUpReveal } from "@/components/motion/MotionPrimitives";
+import { useGsapShowroomScroll } from "@/components/motion/GsapScrollRegistry";
+import { Showcase3DLab } from "@/components/three/Showcase3DLab";
 import { EmiEstimator } from "@/components/store/EmiEstimator";
 
 const TOP_BRANDS = [
   { name: "Apple", note: "iPhone 17, Pro, MacBook & Watch" },
   { name: "Samsung", note: "Galaxy S25 Ultra, A-Series & Watch" },
   { name: "OnePlus", note: "Flagship 5G & Audio Ecosystem" },
-  { name: "OPPO", note: "Reno & F-Series 5G Portraits" },
-  { name: "Vivo", note: "ZEISS Co-Engineered Flagships" },
-  { name: "Realme", note: "GT Performance & 5G Series" },
+  { name: "Xiaomi", note: "Leica Camera Flagships" },
   { name: "Redmi", note: "Note Series & Everyday 5G" },
+  { name: "Realme", note: "GT Performance & 5G Series" },
+  { name: "Vivo", note: "ZEISS Co-Engineered Flagships" },
+  { name: "OPPO", note: "Reno & F-Series 5G Portraits" },
   { name: "Motorola", note: "Edge pOLED & Clean Hello UI" },
   { name: "Nothing", note: "Iconic Glyph Design & Clean OS" },
 ];
@@ -92,6 +97,9 @@ export function HomeClient({
   const [activeCollectionIndex, setActiveCollectionIndex] = useState(0);
   const [launchFilter, setLaunchFilter] = useState<string>("All");
 
+  const homeScopeRef = useRef<HTMLDivElement | null>(null);
+  useGsapShowroomScroll(homeScopeRef);
+
   const featuredSectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress: featuredProgress } = useScroll({
     target: featuredSectionRef,
@@ -126,7 +134,7 @@ export function HomeClient({
       : newLaunchesAll.filter((p) => p.brand === launchFilter).slice(0, 4);
 
   return (
-    <div className="overflow-x-clip">
+    <div ref={homeScopeRef} className="overflow-x-clip">
       <CinematicLoader />
 
       {/* ================================================================= */}
@@ -212,23 +220,31 @@ export function HomeClient({
             Discover the latest smartphones, explore premium brands, and experience technology at Sri Mobiles.
           </motion.p>
 
-          {/* Two Elegant CTA Buttons */}
+          {/* Touch-Friendly Mobile-First Hero CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.68, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5"
+            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3"
           >
             <Link
               href="/shop"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white px-8 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.03]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white px-7 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-xl shadow-blue-600/30 transition-all hover:scale-[1.03] min-h-[48px]"
             >
               EXPLORE MOBILES <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
+              href="#showcase-3d"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 px-7 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-xl shadow-amber-400/20 transition-all hover:scale-[1.03] min-h-[48px]"
+            >
+              <Box className="w-4 h-4" />
+              3D SHOWROOM
+            </Link>
+
+            <Link
               href="#visit-our-store"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/30 px-8 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all hover:scale-[1.03]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/30 px-7 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all hover:scale-[1.03] min-h-[48px]"
             >
               <MapPin className="w-4 h-4 text-amber-300" />
               VISIT OUR STORE
@@ -347,12 +363,17 @@ export function HomeClient({
       </section>
 
       {/* ================================================================= */}
+      {/* INTERACTIVE 3D SMARTPHONE SHOWCASE LAB (FUTURISTIC DARK STAGE)    */}
+      {/* ================================================================= */}
+      <Showcase3DLab products={products} />
+
+      {/* ================================================================= */}
       {/* SECTION 2 — EXPLORE SMARTPHONES                                   */}
       {/* ================================================================= */}
-      <section className="bg-[#F9FAFB] py-16 sm:py-20">
+      <section className="bg-[#F9FAFB] py-14 sm:py-20" data-gsap-reveal>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeUpReveal>
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
                   Explore Smartphones
@@ -370,9 +391,14 @@ export function HomeClient({
             </div>
           </FadeUpReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div
+            data-gsap-stagger
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"
+          >
             {smartphoneShowcase.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <div key={product.id} data-gsap-item>
+                <ProductCard product={product} index={index} />
+              </div>
             ))}
           </div>
         </div>
@@ -452,7 +478,7 @@ export function HomeClient({
                 Explore Top Brands
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                9 Leading Smartphone Brands in Stock
+                10 Leading Smartphone Brands in Stock
               </h2>
               <p className="text-sm text-slate-500 mt-2">
                 Choose a brand below to inspect models, specifications, and enquire directly on WhatsApp.
@@ -475,8 +501,8 @@ export function HomeClient({
             </div>
           </div>
 
-          {/* 9-Brand Editorial Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* 10-Brand Editorial Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {TOP_BRANDS.map((brand, idx) => (
               <motion.div
                 key={brand.name}
@@ -829,6 +855,63 @@ export function HomeClient({
                 />
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================= */}
+      {/* SAMPLE CUSTOMER REVIEWS & SHOWROOM FEEDBACK                       */}
+      {/* ================================================================= */}
+      <section className="bg-[#F9FAFB] border-t border-slate-200/70 py-14 sm:py-18" data-gsap-reveal>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                Shopper Feedback (Sample Previews)
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                Why Jagtial Chooses Sri Mobiles
+              </h2>
+            </div>
+            <span className="text-xs font-semibold text-slate-500">
+              Clearly marked sample customer reviews
+            </span>
+          </div>
+
+          <div
+            data-gsap-stagger
+            className="flex md:grid md:grid-cols-3 gap-5 overflow-x-auto pb-2 snap-x no-scrollbar"
+          >
+            {STORE_REVIEWS.map((rev) => (
+              <div
+                key={rev.id}
+                data-gsap-item
+                className="snap-start shrink-0 w-[85vw] sm:w-[360px] md:w-auto rounded-3xl bg-white border border-slate-200/80 p-6 shadow-xs flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {Array.from({ length: rev.rating }).map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-amber-400" />
+                      ))}
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-500">
+                      {rev.date}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-slate-900">
+                    {rev.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    &ldquo;{rev.comment}&rdquo;
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-900">{rev.author}</span>
+                  <span className="text-slate-500">{rev.city}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
