@@ -70,14 +70,14 @@ export function Navbar() {
           : "bg-white/95 backdrop-blur-xl shadow-sm border-b border-slate-200/80 text-slate-900"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[76px] flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[76px] flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-          <SriMobilesLogo size={42} />
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+          <SriMobilesLogo size={38} />
           <div>
             <div className="flex items-center gap-1.5">
               <span
-                className={`text-lg sm:text-xl font-extrabold tracking-tight transition-colors ${
+                className={`text-base sm:text-xl font-extrabold tracking-tight transition-colors whitespace-nowrap ${
                   isTransparent ? "text-white" : "text-slate-900"
                 }`}
               >
@@ -132,14 +132,14 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Search Trigger */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => setSearchOpen(true)}
             aria-label="Search smartphones"
-            className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-2 rounded-xl w-9 h-9 sm:w-auto sm:h-10 sm:px-3 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
               isTransparent
                 ? "bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-md"
                 : "bg-slate-100 hover:bg-slate-200/80 text-slate-600"
@@ -155,7 +155,7 @@ export function Navbar() {
             whileTap={{ scale: 0.92 }}
             onClick={() => setWishlistOpen(true)}
             aria-label="Open wishlist"
-            className={`relative w-10 h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
+            className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
               isTransparent
                 ? "border-white/20 bg-white/15 hover:bg-white/25 text-white backdrop-blur-md"
                 : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
@@ -179,11 +179,11 @@ export function Navbar() {
             whileTap={{ scale: 0.94 }}
             onClick={() => setCartOpen(true)}
             aria-label="Open enquiry bag"
-            className="relative inline-flex items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white px-3.5 h-10 text-xs sm:text-sm font-semibold shadow-sm shadow-blue-700/25 transition-colors cursor-pointer"
+            className="relative inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white px-2.5 sm:px-3.5 h-9 sm:h-10 text-xs sm:text-sm font-semibold shadow-sm shadow-blue-700/25 transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4" />
             <span className="hidden sm:inline">Bag</span>
-            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center">
+            <span className="min-w-[18px] sm:min-w-[20px] h-4 sm:h-5 px-1 sm:px-1.5 rounded-full bg-white/20 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center">
               {cartCount}
             </span>
           </motion.button>
@@ -193,7 +193,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle mobile menu"
-            className={`lg:hidden w-10 h-10 rounded-xl border flex items-center justify-center ${
+            className={`lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center ${
               isTransparent
                 ? "border-white/25 bg-white/15 text-white"
                 : "border-slate-200 bg-white text-slate-700"

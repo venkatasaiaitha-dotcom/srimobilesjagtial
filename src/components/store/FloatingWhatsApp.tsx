@@ -19,7 +19,7 @@ export function FloatingWhatsApp() {
       transition={{ delay: 0.7, type: "spring", stiffness: 260, damping: 20 }}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.94 }}
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 shadow-xl shadow-emerald-900/25 border border-emerald-400/40"
+      className="hidden lg:inline-flex fixed bottom-5 right-5 z-40 items-center gap-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 shadow-xl shadow-emerald-900/25 border border-emerald-400/40"
     >
       <span className="relative flex h-2.5 w-2.5">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-80" />

@@ -180,7 +180,7 @@ export function ProductCard({
               href={buildWhatsAppUrl(whatsappText)}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-2.5 px-3 shadow-sm transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold py-2.5 px-3 min-h-[44px] shadow-sm transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
               WhatsApp for Best Price
@@ -189,7 +189,7 @@ export function ProductCard({
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href={`/products/${product.slug}`}
-                className="inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2 px-2.5 transition-colors"
+                className="inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 px-2.5 min-h-[42px] transition-colors"
               >
                 View Details
               </Link>
@@ -197,7 +197,7 @@ export function ProductCard({
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={handleAddToCart}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-50 hover:bg-blue-700 text-blue-800 hover:text-white border border-blue-200 hover:border-blue-700 text-xs font-bold py-2 px-2.5 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-50 hover:bg-blue-700 text-blue-800 hover:text-white border border-blue-200 hover:border-blue-700 text-xs font-bold py-2.5 px-2.5 min-h-[42px] transition-colors cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 Add to Bag

@@ -350,11 +350,76 @@ export function ShopCatalogueClient({ products }: { products: Product[] }) {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold"
+              className="lg:hidden inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-white px-4 py-3 text-sm font-semibold min-h-[44px]"
             >
               <SlidersHorizontal className="w-4 h-4" /> Filters
             </button>
           </div>
+        </div>
+
+        {/* Mobile-First Quick Filter Chips */}
+        <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("All");
+              setSelectedBrands([]);
+              setOnly5G(false);
+            }}
+            className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer min-h-[38px] ${
+              selectedCategory === "All" && selectedBrands.length === 0 && !only5G
+                ? "bg-slate-900 text-white border-slate-900"
+                : "bg-[#F9FAFB] text-slate-700 border-slate-200 hover:border-blue-300"
+            }`}
+          >
+            All Devices
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setOnly5G((v) => !v)}
+            className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer min-h-[38px] ${
+              only5G
+                ? "bg-blue-700 text-white border-blue-700"
+                : "bg-[#F9FAFB] text-slate-700 border-slate-200 hover:border-blue-300"
+            }`}
+          >
+            5G Only
+          </button>
+
+          {["Premium Smartphones", "5G Smartphones", "Pre-Owned Phones", "Laptops", "Smart TVs & Audio"].map(
+            (cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() =>
+                  setSelectedCategory(selectedCategory === cat ? "All" : cat)
+                }
+                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer min-h-[38px] ${
+                  selectedCategory === cat
+                    ? "bg-blue-700 text-white border-blue-700"
+                    : "bg-[#F9FAFB] text-slate-700 border-slate-200 hover:border-blue-300"
+                }`}
+              >
+                {cat}
+              </button>
+            )
+          )}
+
+          {["Apple", "Samsung", "OnePlus", "Vivo", "Nothing"].map((brand) => (
+            <button
+              key={brand}
+              type="button"
+              onClick={() => toggleBrand(brand)}
+              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold border transition-colors cursor-pointer min-h-[38px] ${
+                selectedBrands.includes(brand)
+                  ? "bg-amber-600 text-white border-amber-600"
+                  : "bg-[#F9FAFB] text-slate-700 border-slate-200 hover:border-blue-300"
+              }`}
+            >
+              {brand}
+            </button>
+          ))}
         </div>
       </motion.div>
 

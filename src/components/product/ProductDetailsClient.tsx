@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Cpu,
+  GitCompareArrows,
   Heart,
   MapPin,
   MessageCircle,
@@ -35,7 +36,7 @@ export function ProductDetailsClient({
   relatedProducts: Product[];
 }) {
   const router = useRouter();
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useStore();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -55,6 +56,7 @@ export function ProductDetailsClient({
   };
 
   const wishlisted = isWishlisted(product.id);
+  const compared = isCompared(product.id);
 
   const whatsappMessage = `Hello ${STORE_CONFIG.fullName}! Please share today's best store price & EMI options for:\n• Model: ${product.brand} ${product.model}\n• Variant: ${activeVariant.ram} / ${activeVariant.storage}\n• Colour: ${activeColor.name}\n\nPlease confirm availability for store pickup in Jagtial.`;
 
@@ -119,11 +121,12 @@ export function ProductDetailsClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         {/* Left: Multi-Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative rounded-[32px] bg-white border border-slate-200/80 shadow-sm p-6 sm:p-10 overflow-hidden">
-            <div className="flex items-center justify-between mb-3">
+          <div className="relative rounded-[32px] bg-white border border-slate-200/80 shadow-sm p-5 sm:p-10 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-700">
                 {product.brand} Official
               </span>
+
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
                 ₹0 Down Payment EMI
               </span>
@@ -290,14 +293,14 @@ export function ProductDetailsClient({
                 Enquire Price &amp; EMI on WhatsApp
               </a>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleAddToBag(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px]"
                 >
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
                   Add to Bag
                 </motion.button>
 
@@ -305,7 +308,7 @@ export function ProductDetailsClient({
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => handleAddToBag(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm py-3 px-4 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px]"
                 >
                   Reserve Pickup
                 </motion.button>
@@ -313,15 +316,30 @@ export function ProductDetailsClient({
                 <button
                   type="button"
                   onClick={() =>
+                    toggleCompare(product.id, `${product.brand} ${product.model}`)
+                  }
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-2xl border font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px] ${
+                    compared
+                      ? "bg-blue-50 border-blue-300 text-blue-700"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <GitCompareArrows className="w-4 h-4 shrink-0" />
+                  {compared ? "Comparing" : "Compare"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
                     toggleWishlist(product.id, `${product.brand} ${product.model}`)
                   }
-                  className={`inline-flex items-center justify-center gap-2 rounded-2xl border font-bold text-sm py-3 px-4 transition-colors cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-2 rounded-2xl border font-bold text-xs sm:text-sm py-3 px-3 transition-colors cursor-pointer min-h-[46px] ${
                     wishlisted
                       ? "bg-rose-50 border-rose-200 text-rose-600"
                       : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${wishlisted ? "fill-rose-500" : ""}`} />
+                  <Heart className={`w-4 h-4 shrink-0 ${wishlisted ? "fill-rose-500" : ""}`} />
                   {wishlisted ? "Saved" : "Wishlist"}
                 </button>
               </div>
