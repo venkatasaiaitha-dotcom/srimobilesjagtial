@@ -4,11 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Box,
   Home,
   MessageCircle,
   ShoppingBag,
   Smartphone,
+  Sparkles,
 } from "lucide-react";
 import { STORE_CONFIG, buildWhatsAppUrl } from "@/config/store";
 import { useStore } from "@/context/StoreContext";
@@ -47,11 +47,11 @@ export function MobileBottomBar() {
         </Link>
 
         <Link
-          href="/#showcase-3d"
+          href="/#offers"
           className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold text-slate-600 hover:text-blue-700 transition-colors"
         >
-          <Box className="w-5 h-5 text-blue-600" />
-          <span>3D View</span>
+          <Sparkles className="w-5 h-5 text-amber-600" />
+          <span>Offers</span>
         </Link>
 
         <button

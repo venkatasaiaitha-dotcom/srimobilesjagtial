@@ -3,19 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BatteryCharging,
-  Box,
   Camera,
   CheckCircle2,
   ChevronRight,
   Cpu,
   GitCompareArrows,
   Heart,
-  Image as ImageIcon,
   MapPin,
   MessageCircle,
   Monitor,
@@ -26,14 +23,6 @@ import {
   Wifi,
   Zap,
 } from "lucide-react";
-
-const Smartphone3DModel = dynamic(
-  () =>
-    import("@/components/three/Smartphone3DModel").then(
-      (m) => m.Smartphone3DModel
-    ),
-  { ssr: false }
-);
 import { useStore } from "@/context/StoreContext";
 import { STORE_CONFIG, buildWhatsAppUrl } from "@/config/store";
 import type { Product } from "@/types/store";
@@ -50,7 +39,6 @@ export function ProductDetailsClient({
   const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useStore();
 
   const [selectedImage, setSelectedImage] = useState(0);
-  const [viewMode, setViewMode] = useState<"photo" | "3d">("photo");
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
 
@@ -69,7 +57,6 @@ export function ProductDetailsClient({
 
   const wishlisted = isWishlisted(product.id);
   const compared = isCompared(product.id);
-  const supports3D = product.category.includes("Smartphones");
 
   const whatsappMessage = `Hello ${STORE_CONFIG.fullName}! Please share today's best store price & EMI options for:\n• Model: ${product.brand} ${product.model}\n• Variant: ${activeVariant.ram} / ${activeVariant.storage}\n• Colour: ${activeColor.name}\n\nPlease confirm availability for store pickup in Jagtial.`;
 
@@ -140,75 +127,30 @@ export function ProductDetailsClient({
                 {product.brand} Official
               </span>
 
-              <div className="flex items-center gap-2">
-                {supports3D && (
-                  <div className="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200">
-                    <button
-                      type="button"
-                      onClick={() => setViewMode("photo")}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                        viewMode === "photo"
-                          ? "bg-white text-slate-950 shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      <ImageIcon className="w-3 h-3" />
-                      Photos
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode("3d")}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
-                        viewMode === "3d"
-                          ? "bg-slate-950 text-white shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      <Box className="w-3 h-3 text-amber-400" />
-                      3D View
-                    </button>
-                  </div>
-                )}
-
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
-                  ₹0 Down Payment EMI
-                </span>
-              </div>
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                ₹0 Down Payment EMI
+              </span>
             </div>
 
-            {viewMode === "3d" && supports3D ? (
-              <div className="relative w-full h-[320px] sm:h-[400px] rounded-2xl bg-[#070B14] overflow-hidden">
-                <Smartphone3DModel
-                  brand={product.brand}
-                  model={product.model}
-                  colorHex={activeColor.hex}
-                  colorName={activeColor.name}
-                  fallbackImage={product.images[0]}
-                  anglePreset="hero"
-                  autoRotate
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={product.images[selectedImage]}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.25 }}
+                className="relative w-full h-[300px] sm:h-[400px]"
+              >
+                <Image
+                  src={product.images[selectedImage] ?? product.images[0]}
+                  alt={`${product.brand} ${product.model}`}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-contain"
                 />
-              </div>
-            ) : (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={product.images[selectedImage]}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.25 }}
-                  className="relative w-full h-[300px] sm:h-[400px]"
-                >
-                  <Image
-                    src={product.images[selectedImage] ?? product.images[0]}
-                    alt={`${product.brand} ${product.model}`}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-contain"
-                  />
-                </motion.div>
-              </AnimatePresence>
-            )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {product.images.length > 1 && (

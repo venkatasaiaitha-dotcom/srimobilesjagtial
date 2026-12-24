@@ -12,7 +12,6 @@ import {
 } from "framer-motion";
 import {
   ArrowRight,
-  Box,
   ChevronDown,
   Clock,
   Compass,
@@ -36,7 +35,6 @@ import { SpecialOfferBannerStrip } from "@/components/home/SpecialOfferBannerStr
 import { CinematicLoader } from "@/components/home/CinematicLoader";
 import { FadeUpReveal } from "@/components/motion/MotionPrimitives";
 import { useGsapShowroomScroll } from "@/components/motion/GsapScrollRegistry";
-import { Showcase3DLab } from "@/components/three/Showcase3DLab";
 import { EmiEstimator } from "@/components/store/EmiEstimator";
 
 const TOP_BRANDS = [
@@ -235,14 +233,6 @@ export function HomeClient({
             </Link>
 
             <Link
-              href="#showcase-3d"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 px-7 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-xl shadow-amber-400/20 transition-all hover:scale-[1.03] min-h-[48px]"
-            >
-              <Box className="w-4 h-4" />
-              3D SHOWROOM
-            </Link>
-
-            <Link
               href="#visit-our-store"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/30 px-7 py-3.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all hover:scale-[1.03] min-h-[48px]"
             >
@@ -361,11 +351,6 @@ export function HomeClient({
           </div>
         </div>
       </section>
-
-      {/* ================================================================= */}
-      {/* INTERACTIVE 3D SMARTPHONE SHOWCASE LAB (FUTURISTIC DARK STAGE)    */}
-      {/* ================================================================= */}
-      <Showcase3DLab products={products} />
 
       {/* ================================================================= */}
       {/* SECTION 2 — EXPLORE SMARTPHONES                                   */}
